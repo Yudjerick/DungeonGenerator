@@ -22,6 +22,8 @@ namespace DungeonGeneration
         [SerializeField] private int minimalLoopLength = 3;
         [SerializeField] private List<RoomData> roomRefs = new List<RoomData>();
         [SerializeField] private CorridorSegmentPack segmentPack;
+        [Tooltip("Extra path cost for each corridor turn: higher values give straighter corridors")]
+        [SerializeField, Min(0)] private float corridorTurnPenalty = 0.5f;
         [Foldout("Initial Room")]
         [SerializeField] private bool hasInitialRoom = false;
         [Foldout("Initial Room")]
@@ -111,7 +113,7 @@ namespace DungeonGeneration
                         Vector3 end = endTransition.Door.Transform.position / GridCellSize
                             - new Vector3(ClusterZeroX, 0, ClusterZeroZ);
                         end.y = 0;
-                        Pathfinder pathfinder = new Pathfinder(SolidMap, (int)Mathf.Round(start.x), (int)Mathf.Round(start.z), (int)Mathf.Round(end.x), (int)Mathf.Round(end.z));
+                        Pathfinder pathfinder = new Pathfinder(SolidMap, (int)Mathf.Round(start.x), (int)Mathf.Round(start.z), (int)Mathf.Round(end.x), (int)Mathf.Round(end.z), corridorTurnPenalty);
 
                         List<Vector3> path = pathfinder.FindPath();
 

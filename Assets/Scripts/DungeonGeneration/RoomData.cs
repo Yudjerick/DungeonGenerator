@@ -34,7 +34,6 @@ namespace DungeonGeneration
                     doorPos.Uses++;
                 }
             }
-            print(roomData + " " + transitions);
             if (!roomData.transitions.Where(x => x.NextRoom == this).Any()) 
             {
                 var transition = new Transition { NextRoom = this, Door = otherDoorPos };
@@ -74,7 +73,11 @@ namespace DungeonGeneration
         public virtual void Initialize(FloorGenerator parentGenerator)
         {
             transitions = new List<Transition>();
-            SpawnManager.instance.enemyPositions.AddRange(enemiesSpawnPoints);
+            // SpawnManager is absent in offline scenes such as GenerationTest
+            if (SpawnManager.instance != null)
+            {
+                SpawnManager.instance.enemyPositions.AddRange(enemiesSpawnPoints);
+            }
         }
 
         [Serializable]

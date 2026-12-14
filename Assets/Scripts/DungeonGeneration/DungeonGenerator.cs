@@ -1,7 +1,5 @@
 using NaughtyAttributes;
-using System.Collections;
 using System.Collections.Generic;
-using System.Diagnostics;
 using Unity.Mathematics;
 using UnityEngine;
 
@@ -17,8 +15,6 @@ namespace DungeonGeneration
         [Button]
         public void Generate()
         {
-            Stopwatch stopWatch = new Stopwatch();
-            stopWatch.Start();
             foreach (var floorGenerator in floorGenerators)
             {
                 floorGenerator.Initialize(this, floorGenerators.IndexOf(floorGenerator), clusterZeroXZ.x, clusterZeroXZ.y);
@@ -27,8 +23,6 @@ namespace DungeonGeneration
             {
                 floorGenerator.Generate();
             }
-            stopWatch.Stop();
-            print(stopWatch.Elapsed.Milliseconds);
         }
     }
 }

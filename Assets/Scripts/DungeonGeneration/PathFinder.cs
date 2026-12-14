@@ -4,168 +4,163 @@ using UnityEngine;
 
 namespace DungeonGeneration
 {
+    /// <summary>
+    /// A* search on the floor grid with 4-directional movement.
+    /// Used to route corridors between room doors.
+    /// </summary>
     public class Pathfinder
     {
-        private bool[,] _solidMap;
-        private PathfindingNode[,] _searchMap;
-        private List<PathfindingNode> _explored;
+        private const float StepCost = 1f;
 
-        private int _startX;
-        private int _startZ;
-        private int _endX;
-        private int _endZ;
+        private static readonly int[] NeighbourOffsetX = { 1, -1, 0, 0 };
+        private static readonly int[] NeighbourOffsetZ = { 0, 0, 1, -1 };
 
-        private PathfindingNode _current;
+        private readonly bool[,] _solidMap;
+        private readonly int _width;
+        private readonly int _depth;
+        private readonly PathfindingNode[,] _nodes;
 
-        public Pathfinder(bool[,] solidMap, int startX, int startZ, int endX, int endZ)
+        private readonly int _startX;
+        private readonly int _startZ;
+        private readonly int _endX;
+        private readonly int _endZ;
+        private readonly float _turnPenalty;
+
+        /// <param name="solidMap">Cells occupied by rooms; corridors can't pass through them</param>
+        /// <param name="turnPenalty">
+        /// Extra cost for changing direction. Makes corridors straight instead of zigzagging.
+        /// With 0 any shortest path may be returned.
+        /// </param>
+        public Pathfinder(bool[,] solidMap, int startX, int startZ, int endX, int endZ, float turnPenalty = 0f)
         {
             _solidMap = solidMap;
-            _searchMap = new PathfindingNode[_solidMap.GetLength(0), _solidMap.GetLength(1)];
-            _explored = new List<PathfindingNode>();
+            _width = solidMap.GetLength(0);
+            _depth = solidMap.GetLength(1);
+            _nodes = new PathfindingNode[_width, _depth];
             _startX = startX;
             _startZ = startZ;
             _endX = endX;
             _endZ = endZ;
-        }
-        public float Heuristic(Vector3 from, Vector3 to)
-        {
-            Vector3 diff = from - to;
-            return Math.Abs(diff.x) + Math.Abs(diff.y) + Math.Abs(diff.z);
+            _turnPenalty = Mathf.Max(0f, turnPenalty);
         }
 
-        public int Heuristic(int fromX, int fromZ, int toX, int toZ)
+        /// <summary>
+        /// Manhattan distance: admissible for 4-directional movement with unit step cost
+        /// </summary>
+        public static int Heuristic(int fromX, int fromZ, int toX, int toZ)
         {
             return Math.Abs(fromX - toX) + Math.Abs(fromZ - toZ);
         }
 
-
+        /// <summary>
+        /// Finds a path between start and end cells. The start and end cells themselves may be solid
+        /// (doors lie on room borders), all intermediate cells must be free.
+        /// </summary>
+        /// <returns>Grid cells (x, 0, z) ordered from end to start, or null if there is no path</returns>
         public List<Vector3> FindPath()
         {
-
-            PathfindingNode startNode = PathfindingNode.StartNode(_startX, _startZ,
-                Heuristic(_startX, _startZ, _endX, _endZ));
-            _searchMap[_startX, _startZ] = startNode;
-            _explored.Add(startNode);
-            _current = startNode;
-            List<PathfindingNode> potentialWays = new List<PathfindingNode>();
-            ResearchAround();
-            AddPotentialWaysAround(_current.X, _current.Z, potentialWays);
-
-            int cycle = 0;
-
-            while (true)
+            if (!IsInBounds(_startX, _startZ) || !IsInBounds(_endX, _endZ))
             {
-                cycle++;
-                float minF = float.MaxValue;
-                PathfindingNode bestNext = null;
-                foreach (var node in potentialWays)
+                Debug.LogWarning($"Pathfinder: start ({_startX}, {_startZ}) or end ({_endX}, {_endZ}) is outside the {_width}x{_depth} grid");
+                return null;
+            }
+
+            var openSet = new PathfindingOpenSet();
+            PathfindingNode start = GetNode(_startX, _startZ);
+            start.G = 0;
+            openSet.Add(start);
+
+            while (openSet.Count > 0)
+            {
+                PathfindingNode current = openSet.PopMin();
+                if (current.X == _endX && current.Z == _endZ)
                 {
-                    if (node.F < minF)
+                    return BuildPath(current);
+                }
+                current.Closed = true;
+
+                for (int i = 0; i < NeighbourOffsetX.Length; i++)
+                {
+                    int x = current.X + NeighbourOffsetX[i];
+                    int z = current.Z + NeighbourOffsetZ[i];
+                    if (!IsPassable(x, z))
                     {
-                        minF = node.F;
-                        bestNext = node;
+                        continue;
                     }
-                }
-                if (bestNext != null)
-                {
-                    potentialWays.Remove(bestNext);
-                    _current = bestNext;
-                    _current.Explored = true;
-                    _explored.Add(_current);
-                    ResearchAround();
-                    AddPotentialWaysAround(_current.X, _current.Z, potentialWays);
-                }
-                if (_current.X == _endX && _current.Z == _endZ)
-                {
-                    List<Vector3> path = new List<Vector3>();
-                    while (_current.Previous != null)
+
+                    PathfindingNode neighbour = GetNode(x, z);
+                    if (neighbour.Closed)
                     {
-                        path.Add(new Vector3(_current.X, 0, _current.Z));
-                        _current = _current.Previous;
+                        continue;
                     }
-                    path.Add(new Vector3(_current.X, 0, _current.Z));
-                    return path;
-                }
-                if (potentialWays.Count == 0)
-                {
-                    Debug.Log("No way");
-                    return null;
-                }
-                if (cycle > 1000)
-                {
-                    break;
+
+                    float g = current.G + StepCost + TurnCost(current, x, z);
+                    if (g >= neighbour.G)
+                    {
+                        continue;
+                    }
+
+                    neighbour.G = g;
+                    neighbour.Previous = current;
+                    if (neighbour.InOpenSet)
+                    {
+                        openSet.OnCostDecreased(neighbour);
+                    }
+                    else
+                    {
+                        openSet.Add(neighbour);
+                    }
                 }
             }
+
+            Debug.Log($"Pathfinder: no path from ({_startX}, {_startZ}) to ({_endX}, {_endZ})");
             return null;
         }
 
-        private void AddPotentialWaysAround(int x, int z, List<PathfindingNode> ways)
+        private float TurnCost(PathfindingNode current, int nextX, int nextZ)
         {
-            AddPotentialWayIfPossible(x + 1, z, ways);
-            AddPotentialWayIfPossible(x - 1, z, ways);
-            AddPotentialWayIfPossible(x, z + 1, ways);
-            AddPotentialWayIfPossible(x, z - 1, ways);
+            if (_turnPenalty <= 0f || current.Previous == null)
+            {
+                return 0f;
+            }
+            bool sameDirection = current.X - current.Previous.X == nextX - current.X
+                && current.Z - current.Previous.Z == nextZ - current.Z;
+            return sameDirection ? 0f : _turnPenalty;
         }
 
-        private void AddPotentialWayIfPossible(int x, int z, List<PathfindingNode> ways)
+        private bool IsInBounds(int x, int z)
         {
-            if (x == _endX && z == _endZ)
-            {
-                ways.Add(_searchMap[x, z]);
-                return;
-            }
-            if (x < 0 || x >= _solidMap.GetLength(0))
-            {
-                return;
-            }
-            if (z < 0 || z >= _solidMap.GetLength(1))
-            {
-                return;
-            }
-            if (!_searchMap[x, z].Explored && !_searchMap[x, z].IsSolid && !ways.Contains(_searchMap[x, z]))
-            {
-                ways.Add(_searchMap[x, z]);
-            }
+            return x >= 0 && x < _width && z >= 0 && z < _depth;
         }
 
-        private void ResearchAround()
+        private bool IsPassable(int x, int z)
         {
-
-            ResearchCoords(_current.X + 1, _current.Z, _current);
-            ResearchCoords(_current.X - 1, _current.Z, _current);
-            ResearchCoords(_current.X, _current.Z + 1, _current);
-            ResearchCoords(_current.X, _current.Z - 1, _current);
+            if (!IsInBounds(x, z))
+            {
+                return false;
+            }
+            return !_solidMap[x, z] || (x == _endX && z == _endZ);
         }
 
-        private void ResearchCoords(int x, int z, PathfindingNode current)
+        private PathfindingNode GetNode(int x, int z)
         {
-            if (x == _endX && z == _endZ)
+            PathfindingNode node = _nodes[x, z];
+            if (node == null)
             {
-                _searchMap[x, z] = new PathfindingNode(false, false, x, z, current, 0);
-                return;
+                node = new PathfindingNode(x, z, Heuristic(x, z, _endX, _endZ));
+                _nodes[x, z] = node;
             }
-            if (x < 0 || x >= _solidMap.GetLength(0))
+            return node;
+        }
+
+        private static List<Vector3> BuildPath(PathfindingNode end)
+        {
+            var path = new List<Vector3>();
+            for (PathfindingNode node = end; node != null; node = node.Previous)
             {
-                return;
+                path.Add(new Vector3(node.X, 0, node.Z));
             }
-            if (z < 0 || z >= _solidMap.GetLength(1))
-            {
-                return;
-            }
-            if (_searchMap[x, z] == null)
-            {
-                if (_solidMap[x, z])
-                {
-                    _searchMap[x, z] = PathfindingNode.Solid(x, z);
-                    return;
-                }
-                _searchMap[x, z] = new PathfindingNode(false, false, x, z, current, Heuristic(x, z, _endX, _endZ));
-                return;
-            }
-            if (_searchMap[x, z].G > _current.G + 1)
-            {
-                _searchMap[x, z].Previous = _current;
-            }
+            return path;
         }
     }
 }

@@ -1,53 +1,33 @@
 namespace DungeonGeneration
 {
+    /// <summary>
+    /// Search state of one grid cell during a single A* run
+    /// </summary>
     public class PathfindingNode
     {
-        public bool IsSolid { get; set; }
-        public bool Explored { get; set; }
-        public int X { get; set; }
-        public int Z { get; set; }
-        public PathfindingNode Previous
-        {
-            get => previous;
-            set
-            {
-                previous = value;
-                if (previous != null)
-                {
-                    G = value.G + 1;
-                }
+        public int X { get; }
+        public int Z { get; }
 
-            }
-        }
-        private PathfindingNode previous;
-        public float H { get; set; }
-        public float G { get; private set; }
-        public float F => H + G;
+        /// <summary>Cost of the best known path from the start to this cell</summary>
+        public float G { get; set; } = float.PositiveInfinity;
+        /// <summary>Estimated cost from this cell to the end</summary>
+        public float H { get; }
+        public float F => G + H;
 
-        public PathfindingNode(bool isSolid, bool explored, int x, int z, PathfindingNode previous, int h)
+        public PathfindingNode Previous { get; set; }
+
+        /// <summary>Best path to this cell is final, the cell is never revisited</summary>
+        public bool Closed { get; set; }
+
+        /// <summary>Position in the open set heap, -1 when the node is not in the open set</summary>
+        public int HeapIndex { get; set; } = -1;
+        public bool InOpenSet => HeapIndex >= 0;
+
+        public PathfindingNode(int x, int z, float h)
         {
-            IsSolid = isSolid;
-            Explored = explored;
             X = x;
             Z = z;
-            Previous = previous;
             H = h;
-        }
-
-        public static PathfindingNode StartNode(int x, int z, int h)
-        {
-            var node = new PathfindingNode(false, true, x, z, null, h);
-            node.G = 0;
-            return node;
-        }
-
-        public static PathfindingNode Solid(int x, int z)
-        {
-            var node = new PathfindingNode(true, false, x, z, null, int.MaxValue);
-            return node;
-        }
-        public PathfindingNode()
-        {
         }
     }
 }
