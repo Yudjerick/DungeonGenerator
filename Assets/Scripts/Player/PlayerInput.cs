@@ -86,6 +86,11 @@ public class PlayerInput : MonoBehaviour
 
     private void Update()
     {
-        playerMovement.HandleMovement(_moveAction.ReadValue<Vector2>(), _lookAction.ReadValue<Vector2>());
+        playerMovement.HandleLook(_lookAction.ReadValue<Vector2>());
+    }
+
+    private void FixedUpdate()
+    {
+        playerMovement.HandleMovement(_moveAction.ReadValue<Vector2>());
     }
 }
