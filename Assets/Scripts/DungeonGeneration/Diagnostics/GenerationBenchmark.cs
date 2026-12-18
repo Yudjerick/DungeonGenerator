@@ -29,6 +29,11 @@ namespace DungeonGeneration.Diagnostics
                 Debug.LogError($"[{nameof(GenerationBenchmark)}] Dungeon generator is not assigned", this);
                 return;
             }
+            if (!generator.Validate())
+            {
+                Debug.LogError($"[{nameof(GenerationBenchmark)}] Generator setup is invalid, nothing measured", this);
+                return;
+            }
 
             int runSeed = useFixedSeed ? seed : Environment.TickCount;
             Random.InitState(runSeed);
