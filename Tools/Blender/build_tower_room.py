@@ -1,6 +1,7 @@
 # Builds the two-storey round tower: 3x3 cells, open centre, spiral stair along the wall,
 # a half-collapsed landing at the upper door. Run:
-#   blender -b --factory-startup -P build_tower_room.py -- <out.blend>
+#   blender -b --factory-startup -P build_tower_room.py -- <out.blend> [collider]
+# With "collider" it builds the physics mesh: a smooth ramp instead of the steps, no raised floor ring.
 # Coordinates are written in Unity space of the UPPER room (cell (0,0) centre = origin, y up,
 # upper floor at -1.2, lower floor at -5.2 = one dungeon floor (4 m) below) and converted to the
 # Blender frame of fort_corridors.fbx: (bx, by, bz) = (-ux, -uz, uy).
@@ -8,6 +9,8 @@ import bpy, bmesh, math, sys, random
 from mathutils import Vector, Matrix
 
 OUT = sys.argv[sys.argv.index('--') + 1]
+COLLIDER = 'collider' in sys.argv[sys.argv.index('--') + 2:]
+NAME = 'tower_3x3_collider' if COLLIDER else 'tower_3x3'
 random.seed(7)
 
 FLOOR_STEP = 4.0                      # distance between dungeon floors (FloorGenerator.levelY)
@@ -223,7 +226,7 @@ for r0, r1 in zip(RINGS, RINGS[1:]):
         e1 = r1 if r1 is not None else floor_edge_r(a1, -FLOOR_STEP)
         face([polar(r0, a0, LOW_FLOOR), polar(e0, a0, LOW_FLOOR), polar(e1, a1, LOW_FLOOR), polar(r0, a1, LOW_FLOOR)], mat, UP)
 # a ring of arch stone around the flagstone disc
-for i in range(SEG // 2):
+for i in range(0 if COLLIDER else SEG // 2):
     a0, a1 = 720.0 * i / SEG, 720.0 * (i + 1) / SEG
     face([polar(1.6, a0, LOW_FLOOR + 0.04), polar(1.75, a0, LOW_FLOOR + 0.04),
           polar(1.75, a1, LOW_FLOOR + 0.04), polar(1.6, a1, LOW_FLOOR + 0.04)], 'arch', UP)
@@ -258,6 +261,8 @@ for k in range(RISERS - 1):
     top = LOW_FLOOR + (k + 1) * (FLOOR_STEP / RISERS)
     bot = max(LOW_FLOOR, top - 0.55)
     ri, ro = STAIR_IN + random.uniform(-0.04, 0.04), R + 0.05
+    if COLLIDER:
+        continue                      # the random call above keeps the rubble identical in both meshes
     face([polar(ri, a0, top), polar(ro, a0, top), polar(ro, a1, top), polar(ri, a1, top)], 'floor', UP)
     face([polar(ri, a0, bot), polar(ri, a1, bot), polar(ro, a1, bot), polar(ro, a0, bot)], 'main', DOWN)
     face([polar(ri, a0, bot), polar(ri, a1, bot), polar(ri, a1, top), polar(ri, a0, top)], 'main', radial((a0 + a1) / 2, -1))
@@ -267,6 +272,23 @@ for k in range(RISERS - 1):
     # nosing
     face([polar(ri - 0.05, a0, top - 0.06), polar(ri - 0.05, a1, top - 0.06), polar(ri - 0.05, a1, top), polar(ri - 0.05, a0, top)],
          'arch', radial((a0 + a1) / 2, -1))
+
+if COLLIDER:
+    # ramp through the front edges of the steps, from the lower floor to the landing
+    ramp_start = STAIR_BOTTOM - step_deg
+    n_seg = 96
+    ramp = []
+    for i in range(n_seg + 1):
+        h = LOW_FLOOR + FLOOR_STEP * i / n_seg
+        ramp.append((ramp_start + (STAIR_TOP - ramp_start) * i / n_seg, h, max(LOW_FLOOR, h - 0.65)))
+    ri, ro = STAIR_IN, R + 0.05
+    for (a0, h0, b0), (a1, h1, b1) in zip(ramp, ramp[1:]):
+        face([polar(ri, a0, h0), polar(ro, a0, h0), polar(ro, a1, h1), polar(ri, a1, h1)], 'floor', UP)
+        face([polar(ri, a0, b0), polar(ri, a1, b1), polar(ri, a1, h1), polar(ri, a0, h0)], 'main', radial((a0 + a1) / 2, -1))
+        if b1 > LOW_FLOOR:
+            face([polar(ri, a0, b0), polar(ri, a1, b1), polar(ro, a1, b1), polar(ro, a0, b0)], 'main', DOWN)
+    a1, h1, b1 = ramp[-1]
+    face([polar(ri, a1, b1), polar(ro, a1, b1), polar(ro, a1, h1), polar(ri, a1, h1)], 'main', radial(a1 + 90))
 
 # ---------------------------------------------------------------- half-collapsed landing
 LAND_T = 0.4
@@ -324,12 +346,12 @@ obox(polar(3.85, 214, LOW_FLOOR + 0.55), (1.3, 0.3, 0.9), yaw=-214 + 90, tilt=(0
 bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
 bmesh.ops.triangulate(bm, faces=bm.faces[:], quad_method='BEAUTY', ngon_method='BEAUTY')
 bpy.ops.wm.read_factory_settings(use_empty=True)
-me = bpy.data.meshes.new('tower_3x3')
+me = bpy.data.meshes.new(NAME)
 bm.to_mesh(me)
 bm.free()
 for name in ['main', 'flagstone', 'arch', 'floor']:
     me.materials.append(bpy.data.materials.new(name))
-ob = bpy.data.objects.new('tower_3x3', me)
+ob = bpy.data.objects.new(NAME, me)
 bpy.context.scene.collection.objects.link(ob)
 bpy.context.view_layer.objects.active = ob
 ob.select_set(True)

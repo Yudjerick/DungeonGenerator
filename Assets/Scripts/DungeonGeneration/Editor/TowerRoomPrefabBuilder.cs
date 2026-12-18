@@ -13,6 +13,8 @@ namespace DungeonGeneration.EditorTools
     public class TowerRoomPrefabBuilder : AssetPostprocessor
     {
         private const string ModelPath = "Assets/Graphics/3D/Fortress/Rooms/Tower/tower_3x3.fbx";
+        // same room with a ramp instead of the steps, used only for physics and NavMesh
+        private const string ColliderPath = "Assets/Graphics/3D/Fortress/Rooms/Tower/tower_3x3_collider.fbx";
         private const string Folder = "Assets/Prefabs/Rooms/Fortress/Tower";
         private const string TopPath = Folder + "/Tower_1x3x3_Top.prefab";
         private const string BottomPath = Folder + "/Tower_1x3x3_Bottom.prefab";
@@ -23,11 +25,13 @@ namespace DungeonGeneration.EditorTools
         private const float DomeCrown = 2.65f;
         private const float TorchY = 0.24f;
         // v2: campfire in the middle of the lower storey
-        private const int BuildVersion = 2;
+        // v3: separate collider mesh with a ramp over the stair
+        private const int BuildVersion = 3;
 
         private static void OnPostprocessAllAssets(string[] imported, string[] deleted, string[] moved, string[] movedFrom)
         {
-            if (!NeedsBuild() || AssetDatabase.LoadAssetAtPath<GameObject>(ModelPath) == null)
+            if (!NeedsBuild() || AssetDatabase.LoadAssetAtPath<GameObject>(ModelPath) == null ||
+                AssetDatabase.LoadAssetAtPath<GameObject>(ColliderPath) == null)
             {
                 return;
             }
@@ -92,6 +96,7 @@ namespace DungeonGeneration.EditorTools
             try
             {
                 var model = RoomPrefabBuildUtility.AddModel(ModelPath, root.transform);
+                RoomPrefabBuildUtility.AddMeshCollider(ColliderPath, root.transform);
                 RoomPrefabBuildUtility.AddDoor(room, "Door_West", new Vector3(-3, 0, 3), 90);
                 room.AssociatedRooms.Add(new ExtraRoomSpawningRequest { ExtraRoom = bottom, FloorOffset = 1 });
 

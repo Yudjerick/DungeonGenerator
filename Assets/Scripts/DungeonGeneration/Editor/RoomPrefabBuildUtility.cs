@@ -60,6 +60,25 @@ namespace DungeonGeneration.EditorTools
             return instance;
         }
 
+        /// <summary>Adds an invisible object with a MeshCollider made from the mesh of a model.</summary>
+        public static void AddMeshCollider(string modelPath, Transform parent)
+        {
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
+            var filter = model == null ? null : model.GetComponentInChildren<MeshFilter>();
+            if (filter == null)
+            {
+                Debug.LogError($"[RoomPrefabBuild] Collider mesh not found at {modelPath}");
+                return;
+            }
+            var collider = new GameObject("Collider").AddComponent<MeshCollider>();
+            // the importer's -90/100 transform of the mesh node
+            collider.transform.SetPositionAndRotation(filter.transform.position, filter.transform.rotation);
+            collider.transform.localScale = filter.transform.lossyScale;
+            collider.transform.SetParent(parent, false);
+            collider.sharedMesh = filter.sharedMesh;
+            Debug.Log($"[RoomPrefabBuild] Collider {filter.sharedMesh.name}: bounds min {collider.bounds.min} max {collider.bounds.max}");
+        }
+
         /// <summary>A door sits in the corridor cell next to the room, its forward pointing into the room.</summary>
         public static void AddDoor(RoomData room, string name, Vector3 position, float yaw)
         {
