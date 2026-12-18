@@ -308,6 +308,8 @@ MeshRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -329,9 +331,11 @@ MeshRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &188756620
 MeshFilter:
@@ -382,14 +386,14 @@ Light:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 410087039}
   m_Enabled: 1
-  serializedVersion: 11
+  serializedVersion: 13
   m_Type: 1
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_Intensity: 2
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
-  m_CookieSize: 10
+  m_CookieSize2D: {x: 10, y: 10}
   m_Shadows:
     m_Type: 2
     m_Resolution: -1
@@ -434,7 +438,7 @@ Light:
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
   m_ForceVisible: 0
-  m_ShadowRadius: 0
+  m_ShapeRadius: 0
   m_ShadowAngle: 0
   m_LightUnit: 1
   m_LuxAtDistance: 1
@@ -466,17 +470,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Version: 3
   m_UsePipelineSettings: 1
   m_AdditionalLightsShadowResolutionTier: 2
-  m_LightLayerMask: 1
-  m_RenderingLayers: 1
   m_CustomShadowLayers: 0
-  m_ShadowLayerMask: 1
-  m_ShadowRenderingLayers: 1
   m_LightCookieSize: {x: 1, y: 1}
   m_LightCookieOffset: {x: 0, y: 0}
   m_SoftShadowQuality: 1
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
 --- !u!1 &524796987
 GameObject:
   m_ObjectHideFlags: 0
@@ -745,14 +755,21 @@ MonoBehaviour:
   roomRefs:
   - {fileID: 2993731838201729944, guid: f01093f0db7dca440b2f11f17daaf294, type: 3}
   - {fileID: 7737275942734137565, guid: c352e73aadc8b8e40bb37543c2ce4eb0, type: 3}
+  - {fileID: 1286307470390321230, guid: 7d3e9a41c5b84f2e9a6d0c1b2e4f8a73, type: 3}
   - {fileID: 2993731838201729944, guid: f01093f0db7dca440b2f11f17daaf294, type: 3}
   - {fileID: 1325527777471089685, guid: 826e79ef77563424eb958871908be7aa, type: 3}
   - {fileID: 2993731838201729944, guid: f01093f0db7dca440b2f11f17daaf294, type: 3}
-  - {fileID: 1325527777471089685, guid: 826e79ef77563424eb958871908be7aa, type: 3}
+  - {fileID: 3625422057683019590, guid: 8111179755cfb9944aaf252bb4729fe0, type: 3}
   - {fileID: 8731233105519557903, guid: e9b9859acff20e84aab4b268d1694016, type: 3}
   - {fileID: 2993731838201729944, guid: f01093f0db7dca440b2f11f17daaf294, type: 3}
   - {fileID: 1325527777471089685, guid: 826e79ef77563424eb958871908be7aa, type: 3}
+  - {fileID: 8667012829327971040, guid: 0c651e915ec682649bdcfc4c03b74708, type: 3}
   segmentPack: {fileID: 11400000, guid: 1a21366094f0cbd48b7f2992bac72080, type: 2}
+  corridorTurnPenalty: 0.5
+  roomPlacingMode: 0
+  minCorridorLength: 1
+  maxCorridorLength: 4
+  maxDoorSideOffset: 1
   hasInitialRoom: 1
   initialRoom: {fileID: 1325527777471089685, guid: 7130fa0f2ce2feb43a7e31a108589292,
     type: 3}
@@ -903,6 +920,11 @@ MonoBehaviour:
   - {fileID: 2993731838201729944, guid: f01093f0db7dca440b2f11f17daaf294, type: 3}
   - {fileID: 2993731838201729944, guid: f01093f0db7dca440b2f11f17daaf294, type: 3}
   segmentPack: {fileID: 11400000, guid: 1a21366094f0cbd48b7f2992bac72080, type: 2}
+  corridorTurnPenalty: 0.5
+  roomPlacingMode: 0
+  minCorridorLength: 1
+  maxCorridorLength: 4
+  maxDoorSideOffset: 1
   hasInitialRoom: 0
   initialRoom: {fileID: 1325527777471089685, guid: 7130fa0f2ce2feb43a7e31a108589292,
     type: 3}
@@ -973,6 +995,8 @@ MeshRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -994,9 +1018,11 @@ MeshRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &795827732
 MeshFilter:
@@ -1134,17 +1160,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Version: 3
   m_UsePipelineSettings: 1
   m_AdditionalLightsShadowResolutionTier: 2
-  m_LightLayerMask: 1
-  m_RenderingLayers: 1
   m_CustomShadowLayers: 0
-  m_ShadowLayerMask: 1
-  m_ShadowRenderingLayers: 1
   m_LightCookieSize: {x: 1, y: 1}
   m_LightCookieOffset: {x: 0, y: 0}
   m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
 --- !u!108 &995281672
 Light:
   m_ObjectHideFlags: 0
@@ -1153,14 +1185,14 @@ Light:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 995281670}
   m_Enabled: 1
-  serializedVersion: 11
+  serializedVersion: 13
   m_Type: 2
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_Intensity: 94.26
   m_Range: 20
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
-  m_CookieSize: 10
+  m_CookieSize2D: {x: 10, y: 10}
   m_Shadows:
     m_Type: 2
     m_Resolution: -1
@@ -1205,7 +1237,7 @@ Light:
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
   m_ForceVisible: 0
-  m_ShadowRadius: 0
+  m_ShapeRadius: 0
   m_ShadowAngle: 0
   m_LightUnit: 1
   m_LuxAtDistance: 1
@@ -1400,6 +1432,8 @@ MeshRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -1421,9 +1455,11 @@ MeshRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &2035964845
 MeshFilter:

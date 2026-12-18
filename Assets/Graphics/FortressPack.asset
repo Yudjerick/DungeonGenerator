@@ -15,22 +15,22 @@ MonoBehaviour:
   corridorSegments:
   - directions: 02000000
     variants:
-    - segmentObject: {fileID: 7154974627510380389, guid: bc942f6f8decf2445891b4a896616dd6,
+    - segmentObject: {fileID: 3137595652599590948, guid: 9f5b3cdf88c49504b83a0ad9e134881e,
         type: 3}
       weight: 1
   - directions: 00000000
     variants:
-    - segmentObject: {fileID: 7154974627510380389, guid: bc942f6f8decf2445891b4a896616dd6,
+    - segmentObject: {fileID: 1296043018632799210, guid: cc0b6fd7511b1c44d9666b63ea1ad096,
         type: 3}
       weight: 1
   - directions: 03000000
     variants:
-    - segmentObject: {fileID: 7154974627510380389, guid: bc942f6f8decf2445891b4a896616dd6,
+    - segmentObject: {fileID: 835333106131130385, guid: 21e669275ce6c684fa18b624b8ebab7f,
         type: 3}
       weight: 1
   - directions: 01000000
     variants:
-    - segmentObject: {fileID: 7154974627510380389, guid: bc942f6f8decf2445891b4a896616dd6,
+    - segmentObject: {fileID: 8508130986532864309, guid: 0e89f24b5a43e15408a80aad4c933c4b,
         type: 3}
       weight: 1
   - directions: 0000000001000000
