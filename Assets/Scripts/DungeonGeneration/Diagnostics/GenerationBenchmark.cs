@@ -51,9 +51,10 @@ namespace DungeonGeneration.Diagnostics
 
             int floorCount = generator.floorGenerators.Count;
             int roomCount = generator.floorGenerators.Sum(f => f.Rooms.Count);
+            int corridorCells = generator.floorGenerators.Sum(f => f.CorridorCellCount);
 
             Debug.Log($"[{nameof(GenerationBenchmark)}] Generation time: {stopwatch.Elapsed.TotalMilliseconds:F2} ms " +
-                      $"(seed: {runSeed}, floors: {floorCount}, rooms: {roomCount})", this);
+                      $"(seed: {runSeed}, floors: {floorCount}, rooms: {roomCount}, corridor cells: {corridorCells})", this);
         }
     }
 }

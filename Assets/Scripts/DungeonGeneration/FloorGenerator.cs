@@ -24,6 +24,17 @@ namespace DungeonGeneration
         [SerializeField] private CorridorSegmentPack segmentPack;
         [Tooltip("Extra path cost for each corridor turn: higher values give straighter corridors")]
         [SerializeField, Min(0)] private float corridorTurnPenalty = 0.5f;
+        [Foldout("Room Placing")]
+        [SerializeField] private RoomPlacingMode roomPlacingMode = RoomPlacingMode.Push;
+        [Foldout("Room Placing")]
+        [Tooltip("FacingDoors: minimal corridor length in cells between facing doors, 1 means doors share one corridor cell")]
+        [SerializeField, Min(1)] private int minCorridorLength = 1;
+        [Foldout("Room Placing")]
+        [Tooltip("FacingDoors: maximal corridor length in cells between facing doors")]
+        [SerializeField, Min(1)] private int maxCorridorLength = 4;
+        [Foldout("Room Placing")]
+        [Tooltip("FacingDoors: how far a door may be shifted sideways from the facing door (needs a corridor with two turns)")]
+        [SerializeField, Min(0)] private int maxDoorSideOffset = 1;
         [Foldout("Initial Room")]
         [SerializeField] private bool hasInitialRoom = false;
         [Foldout("Initial Room")]
@@ -150,6 +161,29 @@ namespace DungeonGeneration
             }
         }
 
+        /// <summary>
+        /// Number of grid cells occupied by corridor segments after generation
+        /// </summary>
+        public int CorridorCellCount
+        {
+            get
+            {
+                if (_corridorMap == null)
+                {
+                    return 0;
+                }
+                int count = 0;
+                foreach (var cell in _corridorMap)
+                {
+                    if (cell != null)
+                    {
+                        count++;
+                    }
+                }
+                return count;
+            }
+        }
+
         public GameObject InstantiateCorridors()
         {
             var corridor = new GameObject("Corridor");
@@ -194,6 +228,19 @@ namespace DungeonGeneration
             roomPlacing.PlaceRoom(initialRoomX, initialRoomZ, initialRoom, initialRoomRotationCount, this);
         }
 
+        private RoomPlacingStrategy CreateRoomPlacingStrategy()
+        {
+            switch (roomPlacingMode)
+            {
+                case RoomPlacingMode.Random:
+                    return new RandomRoomPlacingStrategy();
+                case RoomPlacingMode.FacingDoors:
+                    return new FacingDoorsRoomPlacingStrategy(minCorridorLength, maxCorridorLength, maxDoorSideOffset, corridorTurnPenalty);
+                default:
+                    return new PushRoomPlacingStrategy();
+            }
+        }
+
         public void Generate()
         {
 
@@ -205,7 +252,7 @@ namespace DungeonGeneration
                 SpawnInitialRoom();
             }
 
-            RoomPlacingStrategy roomPlacing = new PushRoomPlacingStrategy();
+            RoomPlacingStrategy roomPlacing = CreateRoomPlacingStrategy();
             roomPlacing.PlaceAllRooms(levelY, this);
             SetMinimalTransitions();
             AddLoops(loopCount);

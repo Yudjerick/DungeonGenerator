@@ -1,8 +1,10 @@
-﻿using System;
-using Random = UnityEngine.Random;
+﻿using Random = UnityEngine.Random;
 
 namespace DungeonGeneration
 {
+    /// <summary>
+    /// Places each room at a random free position
+    /// </summary>
     public class RandomRoomPlacingStrategy : RoomPlacingStrategy
     {
         public override void PlaceAllRooms(int y, FloorGenerator fg)
@@ -18,8 +20,6 @@ namespace DungeonGeneration
                 {
                     if (tryCount > 10000)
                     {
-                        //print(x + " " + y + " " + z);
-                        //print("Skipping room");
                         roomSkiped = true;
                         break;
                     }
@@ -30,12 +30,8 @@ namespace DungeonGeneration
                 if (!roomSkiped)
                 {
                     PlaceRoom(x, z, room, rotationsCount, fg);
-                    foreach (var extraRoom in room.AssociatedRooms)
-                    {
-                        PlaceRoom(x, z, extraRoom.ExtraRoom, rotationsCount, fg.DungeonGenerator.floorGenerators[fg.FloorIndex + extraRoom.FloorOffset]);
-                    }
+                    PlaceAssociatedRooms(x, z, room, rotationsCount, fg);
                 }
-
             }
         }
     }
